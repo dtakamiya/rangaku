@@ -35,6 +35,9 @@ export default async function AdminLayout({
             <Link href="/admin/questions/new" className="text-sm text-slate-600 hover:text-slate-900">
               問題登録
             </Link>
+            <Link href="/admin/questions/import" className="text-sm text-slate-600 hover:text-slate-900">
+              一括登録
+            </Link>
             <Link href="/admin/rewards" className="text-sm text-slate-600 hover:text-slate-900">
               ごほうび
             </Link>
