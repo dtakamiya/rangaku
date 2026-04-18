@@ -102,8 +102,8 @@ export async function bulkImportQuestions(formData: FormData): Promise<BulkImpor
   const { data: { user } } = await supabaseAuth.auth.getUser();
   if (!user) redirect('/admin/login');
 
-  // If srs_cards creation fails, inserted questions remain but a retry hits UNIQUE(question_id)
-  // on srs_cards and surfaces the gap; ops can backfill srs_cards manually.
+  // Compensating delete: if srs_cards INSERT fails after questions INSERT, the inserted
+  // questions are removed so the batch is truly all-or-nothing and retry is safe.
   const raw = String(formData.get('payload') ?? '');
   const parsed = parseJsonImport(raw);
   if (!parsed.ok) {
@@ -123,7 +123,7 @@ export async function bulkImportQuestions(formData: FormData): Promise<BulkImpor
   }
 
   const topicMap = new Map<string, string>();
-  for (const t of (topicsRaw ?? []) as unknown as TopicLookupRow[]) {
+  for (const t of (topicsRaw ?? []) as TopicLookupRow[]) {
     const subjectName = t.subjects?.name;
     if (!subjectName) continue;
     topicMap.set(topicKey(subjectName, t.name), t.id);
@@ -171,10 +171,12 @@ export async function bulkImportQuestions(formData: FormData): Promise<BulkImpor
   const srsRows = inserted.map((q) => ({ question_id: q.id }));
   const { error: srsError } = await supabase.from('srs_cards').insert(srsRows);
   if (srsError) {
+    const ids = inserted.map((q) => q.id);
+    await supabase.from('questions').delete().in('id', ids);
     return {
       ok: false,
-      inserted: inserted.length,
-      errors: [{ index: -1, message: `SRSカード作成に失敗: ${srsError.message}` }],
+      inserted: 0,
+      errors: [{ index: -1, message: `SRSカード作成に失敗しました。再試行してください。` }],
     };
   }
 
