@@ -16,6 +16,5 @@ export function findEmptySubjects(subjects: Subject[], rows: QuestionRow[]): Sub
   }
   return subjects
     .filter((s) => !nonEmpty.has(s.id))
-    .slice()
     .sort((a, b) => a.order_idx - b.order_idx);
 }

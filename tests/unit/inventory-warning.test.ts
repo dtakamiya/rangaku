@@ -1,8 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { findEmptySubjects } from '@/src/lib/admin/inventoryWarning';
-
-type Subject = { id: string; name: string; order_idx: number };
-type QuestionRow = { topics: { subjects: { id: string } | null } | null };
+import { findEmptySubjects, type Subject, type QuestionRow } from '@/src/lib/admin/inventoryWarning';
 
 describe('findEmptySubjects', () => {
   const subjects: Subject[] = [
@@ -42,5 +39,14 @@ describe('findEmptySubjects', () => {
     ];
     const result = findEmptySubjects(subjects, rows);
     expect(result.map((s) => s.id)).toEqual(['s1','s2','s3']);
+  });
+
+  it('handles multiple rows referencing the same subject', () => {
+    const rows: QuestionRow[] = [
+      { topics: { subjects: { id: 's1' } } },
+      { topics: { subjects: { id: 's1' } } },
+    ];
+    const result = findEmptySubjects(subjects, rows);
+    expect(result.map((s) => s.id)).toEqual(['s2','s3']);
   });
 });
