@@ -1,120 +1,93 @@
-import { createClient } from '@supabase/supabase-js';
-import type { Database } from '../../../src/types/db';
+import { createServiceClient } from '@/src/lib/supabase/service';
 
-function createServiceClient() {
-  const url = process.env['NEXT_PUBLIC_SUPABASE_URL'];
-  const key = process.env['SUPABASE_SERVICE_ROLE_KEY'];
-  if (!url || !key) {
-    throw new Error(
-      'Missing Supabase env vars. Ensure NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set.'
-    );
-  }
-  return createClient<Database>(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-}
-
-export async function resetForE2E(): Promise<void> {
+export async function resetForE2E() {
   const supabase = createServiceClient();
 
-  // 1. answer_records と points_ledger を全削除
+  // イベント系を全消去（既存テスト互換）
+  await supabase.from('answer_records').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+  await supabase.from('points_ledger').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+  await supabase.from('daily_missions').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+
+  // streaks を初期状態に戻す
+  const { data: streak } = await supabase.from('streaks').select('id').limit(1).single();
+  if (streak) {
+    await supabase
+      .from('streaks')
+      .update({
+        current_days: 0,
+        longest_days: 0,
+        last_completed_date: null,
+        freeze_tokens: 0,
+        last_weekly_bonus_week: null,
+        last_freeze_grant_month: null,
+      })
+      .eq('id', streak.id);
+  }
+
+  // srs_cards を new 状態に戻す
   await supabase
-    .from('answer_records')
-    .delete()
+    .from('srs_cards')
+    .update({
+      stability: 0,
+      difficulty: 0,
+      due_at: null,
+      last_review_at: null,
+      reps: 0,
+      lapses: 0,
+      state: 0,
+    })
     .neq('id', '00000000-0000-0000-0000-000000000000');
 
-  await supabase
-    .from('points_ledger')
-    .delete()
-    .neq('id', '00000000-0000-0000-0000-000000000000');
-
-  // 2. 「算数/数学」科目の最初の topic を取得
-  const { data: subject } = await supabase
-    .from('subjects')
-    .select('id')
-    .or('name.ilike.%算数%,name.ilike.%数学%,name.ilike.%math%')
-    .order('order_idx', { ascending: true })
+  // テスト問題を確実に1件だけ残す
+  const { data: topic } = await supabase
+    .from('topics')
+    .select('id, subject:subjects!inner(name)')
+    .eq('subject.name', '算数/数学')
     .limit(1)
-    .maybeSingle();
+    .single();
+  if (!topic) throw new Error('算数トピックが見つからない（seedを確認）');
 
-  let topicId: string;
-
-  if (subject) {
-    const { data: topic } = await supabase
-      .from('topics')
-      .select('id')
-      .eq('subject_id', subject.id)
-      .order('order_idx', { ascending: true })
-      .limit(1)
-      .maybeSingle();
-
-    if (!topic) {
-      throw new Error('No topic found for math subject');
-    }
-    topicId = topic.id;
-  } else {
-    // fallback: 任意の topic を使用
-    const { data: topic } = await supabase
-      .from('topics')
-      .select('id')
-      .order('order_idx', { ascending: true })
-      .limit(1)
-      .maybeSingle();
-
-    if (!topic) {
-      throw new Error('No topics found in database');
-    }
-    topicId = topic.id;
-  }
-
-  // 3. 既存のテスト用問題があれば削除（SRS cardも連鎖削除）
-  const { data: existing } = await supabase
-    .from('questions')
-    .select('id')
-    .eq('stem', 'E2E: 2+3=?')
-    .maybeSingle();
-
-  if (existing) {
-    await supabase
-      .from('srs_cards')
-      .delete()
-      .eq('question_id', existing.id);
-
-    await supabase
-      .from('questions')
-      .delete()
-      .eq('id', existing.id);
-  }
-
-  // 4. 新規で問題を作成
-  const { data: question, error: qErr } = await supabase
+  await supabase.from('questions').delete().eq('stem', 'E2E: 2+3=?');
+  const { data: q } = await supabase
     .from('questions')
     .insert({
+      topic_id: topic.id,
       stem: 'E2E: 2+3=?',
       choices: ['4', '5', '6', '7'],
       correct_index: 1,
       difficulty: 1,
-      topic_id: topicId,
-      active: true,
     })
     .select()
     .single();
+  if (q) await supabase.from('srs_cards').insert({ question_id: q.id });
+}
 
-  if (qErr || !question) {
-    throw new Error(`Failed to create test question: ${qErr?.message}`);
-  }
+export async function seedExtraQuestions(count: number) {
+  const supabase = createServiceClient();
+  const { data: topic } = await supabase
+    .from('topics')
+    .select('id, subject:subjects!inner(name)')
+    .eq('subject.name', '算数/数学')
+    .limit(1)
+    .single();
+  if (!topic) throw new Error('算数トピックが見つからない');
 
-  // 5. 対応する srs_cards を insert
-  const { error: srsErr } = await supabase.from('srs_cards').insert({
-    question_id: question.id,
-    difficulty: 0.3,
-    stability: 1.0,
-    state: 0,
-    reps: 0,
-    lapses: 0,
-  });
+  const stems = Array.from({ length: count }, (_, i) => `E2E-extra: ${i + 1}+1=?`);
+  await supabase.from('questions').delete().in('stem', stems);
 
-  if (srsErr) {
-    throw new Error(`Failed to create srs_card: ${srsErr.message}`);
+  const { data: qs } = await supabase
+    .from('questions')
+    .insert(
+      stems.map((stem, i) => ({
+        topic_id: topic.id,
+        stem,
+        choices: [String(i), String(i + 1), String(i + 2), String(i + 3)],
+        correct_index: 1,
+        difficulty: 1,
+      })),
+    )
+    .select();
+  if (qs) {
+    await supabase.from('srs_cards').insert(qs.map(q => ({ question_id: q.id })));
   }
 }
