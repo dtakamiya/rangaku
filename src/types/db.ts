@@ -310,6 +310,24 @@ export type Database = {
         }
         Relationships: []
       }
+      streak_refill_log: {
+        Row: {
+          id: string
+          note: string | null
+          refilled_at: string
+        }
+        Insert: {
+          id?: string
+          note?: string | null
+          refilled_at?: string
+        }
+        Update: {
+          id?: string
+          note?: string | null
+          refilled_at?: string
+        }
+        Relationships: []
+      }
       subjects: {
         Row: {
           id: string
