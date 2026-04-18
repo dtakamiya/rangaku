@@ -38,6 +38,16 @@ type HeatCell = {
   count: number;
 };
 
+type InventoryRow = {
+  id: string;
+  topics: {
+    id: string;
+    name: string;
+    order_idx: number;
+    subjects: { id: string; name: string; order_idx: number } | null;
+  } | null;
+};
+
 export default async function AdminDashboardPage() {
   const supabase = createServiceClient();
   const today = todayJst(new Date());
@@ -151,15 +161,6 @@ export default async function AdminDashboardPage() {
   const maxAnswered = Math.max(1, ...dailyBuckets.map((b) => b.answered));
 
   // --- (c) コンテンツ在庫: subject x topic のヒートマップ ---
-  type InventoryRow = {
-    id: string;
-    topics: {
-      id: string;
-      name: string;
-      order_idx: number;
-      subjects: { id: string; name: string; order_idx: number } | null;
-    } | null;
-  };
   const cellMap = new Map<string, HeatCell>();
   for (const row of (inventory ?? []) as unknown as InventoryRow[]) {
     const topic = row.topics;
@@ -194,7 +195,7 @@ export default async function AdminDashboardPage() {
 
   const emptySubjects = findEmptySubjects(
     (allSubjects ?? []) as { id: string; name: string; order_idx: number }[],
-    (inventory ?? []) as unknown as { topics: { subjects: { id: string } | null } | null }[],
+    (inventory ?? []) as unknown as InventoryRow[],
   );
 
   return (
@@ -278,7 +279,8 @@ export default async function AdminDashboardPage() {
 
       {emptySubjects.length > 0 && (
         <aside
-          role="status"
+          role="alert"
+          aria-label="在庫警告"
           className="rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
         >
           在庫が0件の科目があります: {emptySubjects.map((s) => s.name).join('、')}
