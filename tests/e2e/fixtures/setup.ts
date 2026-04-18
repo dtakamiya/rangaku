@@ -1,4 +1,18 @@
+import type { Page } from '@playwright/test';
 import { createServiceClient } from '@/src/lib/supabase/service';
+
+const baseURL = process.env['PLAYWRIGHT_TARGET_URL'] ?? 'http://localhost:3000';
+
+export async function loginAsParent(page: Page): Promise<void> {
+  const email = process.env['TEST_PARENT_EMAIL']!;
+  const password = process.env['TEST_PARENT_PASSWORD']!;
+
+  await page.goto(`${baseURL}/admin/login`, { waitUntil: 'networkidle' });
+  await page.fill('input[name="email"]', email);
+  await page.fill('input[name="password"]', password);
+  await page.locator('button[type="submit"]').first().click();
+  await page.waitForURL((url) => url.pathname === '/admin', { timeout: 15_000 });
+}
 
 export async function resetForE2E() {
   const supabase = createServiceClient();
