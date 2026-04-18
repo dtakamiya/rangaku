@@ -8,8 +8,8 @@ describe('buildDailyBuckets', () => {
     const now = Date.UTC(2026, 3, 18, 10, 0, 0); // 2026-04-18T10:00Z = JST 19:00
     const result = buildDailyBuckets([], now, 3);
     expect(result).toHaveLength(3);
-    expect(result[result.length - 1].date).toBe('2026-04-18');
-    expect(result[0].date).toBe('2026-04-16');
+    expect(result[result.length - 1]!.date).toBe('2026-04-18');
+    expect(result[0]!.date).toBe('2026-04-16');
     for (const b of result) {
       expect(b.answered).toBe(0);
       expect(b.correct).toBe(0);

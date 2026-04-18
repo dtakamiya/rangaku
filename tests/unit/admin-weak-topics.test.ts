@@ -31,7 +31,7 @@ describe('extractWeakTopics', () => {
     ];
     const result = extractWeakTopics(rows, 3, 2);
     expect(result.map((r) => r.topicId)).toEqual(['a','b']);
-    expect(result[0].rate).toBeCloseTo(1 / 3);
+    expect(result[0]!.rate).toBeCloseTo(1 / 3);
   });
 
   it('ignores rows without topic information', () => {
