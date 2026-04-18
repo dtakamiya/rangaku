@@ -40,14 +40,20 @@ export async function refillStreak(formData: FormData): Promise<RefillResult> {
   const { error: logError } = await supabase
     .from('streak_refill_log')
     .insert({ note: parsed.data.note ?? null });
-  if (logError) return { error: `補填ログの記録に失敗: ${logError.message}` };
+  if (logError) {
+    console.error('[refillStreak] log insert failed', logError);
+    return { error: '補填ログの記録に失敗しました' };
+  }
 
   const { data: streak, error: readError } = await supabase
     .from('streaks')
     .select('id, current_days, longest_days')
     .limit(1)
     .single();
-  if (readError || !streak) return { error: `ストリーク取得失敗: ${readError?.message ?? '不明'}` };
+  if (readError || !streak) {
+    console.error('[refillStreak] streak read failed', readError);
+    return { error: 'ストリークの取得に失敗しました' };
+  }
 
   const nextCurrent = streak.current_days + 1;
   const nextLongest = Math.max(streak.longest_days, nextCurrent);
@@ -61,7 +67,10 @@ export async function refillStreak(formData: FormData): Promise<RefillResult> {
       last_completed_date: today,
     })
     .eq('id', streak.id);
-  if (updateError) return { error: `ストリーク更新失敗: ${updateError.message}` };
+  if (updateError) {
+    console.error('[refillStreak] streak update failed', updateError);
+    return { error: 'ストリークの更新に失敗しました' };
+  }
 
   revalidatePath('/admin');
   revalidatePath('/admin/streak');
