@@ -13,7 +13,6 @@ test.describe('parent dashboard + CSV', () => {
 
   test('shows three dashboard sections', async ({ page }) => {
     await loginAsParent(page);
-    await page.goto('/admin');
     await expect(page.getByRole('heading', { name: /苦手分野/ })).toBeVisible();
     await expect(page.getByRole('heading', { name: /学習量/ })).toBeVisible();
     await expect(page.getByRole('heading', { name: /コンテンツ在庫/ })).toBeVisible();
@@ -27,6 +26,9 @@ test.describe('parent dashboard + CSV', () => {
     });
     expect(res.status()).toBe(200);
     const contentType = res.headers()['content-type'] ?? '';
-    expect(contentType).toMatch(/zip|csv|octet-stream/);
+    expect(contentType).toMatch(/text\/csv/);
+    const body = await res.text();
+    expect(body).toContain('# questions');
+    expect(body).toContain('# answer_records');
   });
 });
