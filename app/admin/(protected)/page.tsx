@@ -39,7 +39,7 @@ export default async function AdminDashboardPage() {
       <ul className="grid gap-4 md:grid-cols-3">
         <Card title="登録問題数" value={String(questionCount ?? 0)} />
         <Card title="総回答数" value={String(answerCount ?? 0)} />
-        <Card title="現在ポイント" value={String(balance?.balance ?? 0)} />
+        <Card title="現在のポイント" value={String(balance?.balance ?? 0)} />
         <Card title="今日のミッション" value={missionLabel} />
         <Card
           title="ストリーク"

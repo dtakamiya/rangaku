@@ -48,6 +48,7 @@ export async function resetForE2E() {
   if (!topic) throw new Error('算数トピックが見つからない（seedを確認）');
 
   await supabase.from('questions').delete().eq('stem', 'E2E: 2+3=?');
+  await supabase.from('questions').delete().like('stem', 'E2E-extra:%');
   const { data: q } = await supabase
     .from('questions')
     .insert({
