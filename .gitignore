@@ -51,3 +51,5 @@ supabase/.temp
 
 # Claude / tooling
 .omc/
+test-results/
+playwright-report/
