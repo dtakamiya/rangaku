@@ -51,12 +51,16 @@ export function parseJsonImport(text: string): ParseResult {
       items.push(parsed.data);
       return;
     }
-    const issue = parsed.error.issues[0];
-    const path = issue?.path.join('.') ?? '';
-    const message = `${path ? `${path}: ` : ''}${issue?.message ?? '不正な形式'}`;
-    errors.push({ index, message });
+    const message = parsed.error.issues
+      .map((iss) => {
+        const p = iss.path.join('.');
+        return p ? `${p}: ${iss.message}` : iss.message;
+      })
+      .join(' / ');
+    errors.push({ index, message: message || '不正な形式' });
   });
 
+  // All-or-nothing: if any row fails validation, the entire batch is rejected.
   if (errors.length > 0) return { ok: false, errors };
   return { ok: true, items };
 }

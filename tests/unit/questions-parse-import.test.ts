@@ -58,11 +58,6 @@ describe('parseJsonImport', () => {
     }
   });
 
-  it('rejects out-of-range correct_index', () => {
-    const res = parseJsonImport(JSON.stringify([{ ...validItem, correct_index: 4 }]));
-    expect(res.ok).toBe(false);
-  });
-
   it('rejects difficulty out of 1..5', () => {
     const res = parseJsonImport(JSON.stringify([{ ...validItem, difficulty: 0 }]));
     expect(res.ok).toBe(false);
@@ -85,22 +80,38 @@ describe('parseJsonImport', () => {
   });
 
   it('rejects correct_index out of range', () => {
-    const input = JSON.stringify([{
+    const high = JSON.stringify([{
       subject: '算数', topic: '四則演算',
-      stem: 'test', choices: ['a','b','c','d'], correct_index: 4, difficulty: 1,
+      stem: 't', choices: ['a','b','c','d'], correct_index: 4, difficulty: 1,
     }]);
-    const result = parseJsonImport(input);
-    expect(result.ok).toBe(false);
+    expect(parseJsonImport(high).ok).toBe(false);
+
+    const low = JSON.stringify([{
+      subject: '算数', topic: '四則演算',
+      stem: 't', choices: ['a','b','c','d'], correct_index: -1, difficulty: 1,
+    }]);
+    expect(parseJsonImport(low).ok).toBe(false);
   });
 
-  it('aggregates errors across multiple rows', () => {
+  it('rejects choices with more than 4 items', () => {
+    const input = JSON.stringify([{
+      subject: '算数', topic: '四則演算',
+      stem: 't', choices: ['a','b','c','d','e'], correct_index: 0, difficulty: 1,
+    }]);
+    expect(parseJsonImport(input).ok).toBe(false);
+  });
+
+  it('marks invalid row by its array index', () => {
     const input = JSON.stringify([
       { subject: '算数', topic: 'x', stem: 's', choices: ['a','b','c','d'], correct_index: 0, difficulty: 1 },
       { subject: '', topic: '', stem: '', choices: [], correct_index: -1, difficulty: 0 },
     ]);
     const result = parseJsonImport(input);
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.errors.some((e) => e.index === 1)).toBe(true);
+    if (!result.ok) {
+      expect(result.errors).toHaveLength(1);
+      expect(result.errors[0]!.index).toBe(1);
+    }
   });
 
   it('topicKey is stable and differentiates similar strings', () => {
