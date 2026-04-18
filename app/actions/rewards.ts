@@ -100,16 +100,3 @@ export async function setRewardActive(id: string, active: boolean) {
   revalidatePath('/rewards');
 }
 
-export async function deleteReward(id: string) {
-  await requireParent();
-
-  const supabase = createServiceClient();
-  const { error } = await supabase.from('reward_catalog').delete().eq('id', id);
-
-  if (error) {
-    redirect(`/admin/rewards?error=` + encodeURIComponent('報酬の削除に失敗しました'));
-  }
-
-  revalidatePath('/admin/rewards');
-  redirect('/admin/rewards?deleted=1');
-}
