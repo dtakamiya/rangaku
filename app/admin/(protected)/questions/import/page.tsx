@@ -1,4 +1,6 @@
 import { createServiceClient } from '@/src/lib/supabase/service';
+import { createClient } from '@/src/lib/supabase/server';
+import { redirect } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ImportClient } from './import-client';
 import { TemplateLink } from './template-link';
@@ -10,6 +12,12 @@ type TopicWithSubject = {
 };
 
 export default async function QuestionsImportPage() {
+  const supabaseAuth = await createClient();
+  const {
+    data: { user },
+  } = await supabaseAuth.auth.getUser();
+  if (!user) redirect('/admin/login');
+
   const supabase = createServiceClient();
   const { data: topics } = await supabase
     .from('topics')

@@ -36,7 +36,12 @@ export function ImportClient() {
 
   return (
     <div className="space-y-4">
+      <label htmlFor="import-payload" className="sr-only">
+        インポートJSON
+      </label>
       <textarea
+        id="import-payload"
+        name="payload"
         value={text}
         onChange={(e) => setText(e.target.value)}
         rows={18}
