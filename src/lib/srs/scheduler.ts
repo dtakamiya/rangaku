@@ -1,4 +1,4 @@
-import { FSRS, generatorParameters, createEmptyCard, Rating, State, type Card } from 'ts-fsrs';
+import { FSRS, generatorParameters, createEmptyCard, State, type Card, type Grade } from 'ts-fsrs';
 
 const fsrs = new FSRS(generatorParameters({ enable_fuzz: false }));
 
@@ -30,7 +30,7 @@ function toFsrsCard(input: NextCardInput['current'], now: Date): Card {
   if (input.state === 0) {
     return createEmptyCard(now);
   }
-  return {
+  const base: Card = {
     due: input.due_at ? new Date(input.due_at) : now,
     stability: input.stability,
     difficulty: input.difficulty,
@@ -40,14 +40,16 @@ function toFsrsCard(input: NextCardInput['current'], now: Date): Card {
     reps: input.reps,
     lapses: input.lapses,
     state: input.state as State,
-    last_review: input.last_review_at ? new Date(input.last_review_at) : undefined,
   };
+  if (input.last_review_at) {
+    return { ...base, last_review: new Date(input.last_review_at) };
+  }
+  return base;
 }
 
 export function scheduleNext(input: NextCardInput): NextCardOutput {
   const card = toFsrsCard(input.current, input.now);
-  const rating = input.rating as unknown as Rating;
-  const scheduling = fsrs.next(card, input.now, rating);
+  const scheduling = fsrs.next(card, input.now, input.rating as Grade);
   const next = scheduling.card;
 
   return {
