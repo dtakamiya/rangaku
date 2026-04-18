@@ -6,10 +6,27 @@ import { createServiceClient } from '@/src/lib/supabase/service';
 import { createClient } from '@/src/lib/supabase/server';
 import { verifyPin } from '@/src/lib/auth/pin';
 import { createChildSession, clearChildSession } from '@/src/lib/auth/session';
+import {
+  getAttempt,
+  setAttempt,
+  resetAttempt,
+  isLocked,
+  recordFailure,
+  MAX_ATTEMPTS,
+} from '@/src/lib/auth/pinLock';
 
 const PinSchema = z.object({ pin: z.string().regex(/^\d{4,6}$/) });
+const LOCK_KEY = 'child:default';
 
 export async function loginWithPin(formData: FormData): Promise<{ error?: string }> {
+  const now = Date.now();
+  const current = getAttempt(LOCK_KEY);
+  const lockState = isLocked({ current, now });
+  if (lockState.isLocked) {
+    const minutes = Math.ceil(lockState.remainingMs / 60000);
+    return { error: `ロック中だよ。あと約${minutes}分待ってね` };
+  }
+
   const parsed = PinSchema.safeParse({ pin: formData.get('pin') });
   if (!parsed.success) return { error: 'PINは4〜6桁の数字です' };
 
@@ -25,8 +42,16 @@ export async function loginWithPin(formData: FormData): Promise<{ error?: string
 
   const profile = profiles[0]!;
   const ok = await verifyPin(parsed.data.pin, profile.pin_hash);
-  if (!ok) return { error: 'PINが違います' };
+  if (!ok) {
+    const next = recordFailure({ current, now });
+    setAttempt(LOCK_KEY, next);
+    if (next.lockedUntil !== null) {
+      return { error: `PINを${MAX_ATTEMPTS}回間違えたから10分ロックするね` };
+    }
+    return { error: `PINが違います（あと${MAX_ATTEMPTS - next.count}回）` };
+  }
 
+  resetAttempt(LOCK_KEY);
   await createChildSession(profile.id);
   redirect('/');
 }
