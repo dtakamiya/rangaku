@@ -2,51 +2,9 @@ import Link from 'next/link';
 import { createServiceClient } from '@/src/lib/supabase/service';
 import { todayJst } from '@/src/lib/time/jst';
 import { findEmptySubjects } from '@/src/lib/admin/inventoryWarning';
-
-const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
-
-function jstDateStringFromIso(iso: string): string {
-  const d = new Date(new Date(iso).getTime() + JST_OFFSET_MS);
-  const y = d.getUTCFullYear();
-  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(d.getUTCDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
-
-type WeakTopic = {
-  topicId: string;
-  topicName: string;
-  subjectName: string;
-  total: number;
-  correct: number;
-  rate: number;
-};
-
-type DailyBucket = {
-  date: string;
-  answered: number;
-  correct: number;
-};
-
-type HeatCell = {
-  subjectId: string;
-  subjectName: string;
-  subjectOrder: number;
-  topicId: string;
-  topicName: string;
-  topicOrder: number;
-  count: number;
-};
-
-type InventoryRow = {
-  id: string;
-  topics: {
-    id: string;
-    name: string;
-    order_idx: number;
-    subjects: { id: string; name: string; order_idx: number } | null;
-  } | null;
-};
+import { extractWeakTopics, type AnswerRow as WeakRow } from '@/src/lib/admin/weakTopics';
+import { buildDailyBuckets, type AnswerRow as DailyRow, type DailyBucket } from '@/src/lib/admin/dailyBuckets';
+import { buildInventoryHeat, type InventoryRow } from '@/src/lib/admin/inventoryHeat';
 
 export default async function AdminDashboardPage() {
   const supabase = createServiceClient();
@@ -105,92 +63,10 @@ export default async function AdminDashboardPage() {
 
   const hasPending = (pendingCount ?? 0) > 0;
 
-  // --- (a) 苦手分野: topic 別正答率ワースト5 (最低3問以上) ---
-  const topicStats = new Map<string, WeakTopic>();
-  type RecentRow = {
-    answered_at: string;
-    is_correct: boolean;
-    questions: {
-      id: string;
-      topic_id: string;
-      topics: {
-        id: string;
-        name: string;
-        subjects: { id: string; name: string } | null;
-      } | null;
-    } | null;
-  };
-  for (const row of (recent ?? []) as unknown as RecentRow[]) {
-    const topic = row.questions?.topics;
-    if (!topic) continue;
-    const key = topic.id;
-    const prev = topicStats.get(key) ?? {
-      topicId: topic.id,
-      topicName: topic.name,
-      subjectName: topic.subjects?.name ?? '—',
-      total: 0,
-      correct: 0,
-      rate: 0,
-    };
-    prev.total += 1;
-    if (row.is_correct) prev.correct += 1;
-    prev.rate = prev.correct / prev.total;
-    topicStats.set(key, prev);
-  }
-  const weakTopics = Array.from(topicStats.values())
-    .filter((t) => t.total >= 3)
-    .sort((a, b) => a.rate - b.rate)
-    .slice(0, 5);
-
-  // --- (b) 学習量: 過去30日の日次集計 ---
-  const dailyMap = new Map<string, DailyBucket>();
-  // 30日分のキーを初期化（抜けを埋める）
-  for (let i = 29; i >= 0; i--) {
-    const ts = new Date(now - i * 24 * 60 * 60 * 1000).toISOString();
-    const key = jstDateStringFromIso(ts);
-    dailyMap.set(key, { date: key, answered: 0, correct: 0 });
-  }
-  for (const row of (recent ?? []) as unknown as RecentRow[]) {
-    const key = jstDateStringFromIso(row.answered_at);
-    const bucket = dailyMap.get(key);
-    if (!bucket) continue;
-    bucket.answered += 1;
-    if (row.is_correct) bucket.correct += 1;
-  }
-  const dailyBuckets = Array.from(dailyMap.values());
+  const weakTopics = extractWeakTopics((recent ?? []) as unknown as WeakRow[], 3, 5);
+  const dailyBuckets = buildDailyBuckets((recent ?? []) as unknown as DailyRow[], now, 30);
   const maxAnswered = Math.max(1, ...dailyBuckets.map((b) => b.answered));
-
-  // --- (c) コンテンツ在庫: subject x topic のヒートマップ ---
-  const cellMap = new Map<string, HeatCell>();
-  for (const row of (inventory ?? []) as unknown as InventoryRow[]) {
-    const topic = row.topics;
-    const subject = topic?.subjects;
-    if (!topic || !subject) continue;
-    const key = `${subject.id}:${topic.id}`;
-    const prev = cellMap.get(key) ?? {
-      subjectId: subject.id,
-      subjectName: subject.name,
-      subjectOrder: subject.order_idx,
-      topicId: topic.id,
-      topicName: topic.name,
-      topicOrder: topic.order_idx,
-      count: 0,
-    };
-    prev.count += 1;
-    cellMap.set(key, prev);
-  }
-  const cells = Array.from(cellMap.values()).sort((a, b) => {
-    if (a.subjectOrder !== b.subjectOrder) return a.subjectOrder - b.subjectOrder;
-    return a.topicOrder - b.topicOrder;
-  });
-  const subjects: { id: string; name: string; order: number }[] = [];
-  const subjectSeen = new Set<string>();
-  for (const c of cells) {
-    if (!subjectSeen.has(c.subjectId)) {
-      subjectSeen.add(c.subjectId);
-      subjects.push({ id: c.subjectId, name: c.subjectName, order: c.subjectOrder });
-    }
-  }
+  const { cells, subjects } = buildInventoryHeat((inventory ?? []) as unknown as InventoryRow[]);
   const maxInventory = Math.max(1, ...cells.map((c) => c.count));
 
   const emptySubjects = findEmptySubjects(
