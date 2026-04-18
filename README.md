@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rangaku - 子供向け継続学習アプリ
 
-## Getting Started
+iPad向けPWA。Next.js + Supabase + Vercel。
 
-First, run the development server:
+## セットアップ
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. `npm install`
+2. Supabaseクラウドプロジェクト作成（https://supabase.com/dashboard）
+3. `supabase login && supabase link --project-ref <ref>`
+4. `cp .env.local.example .env.local` して Project URL + anon key + service_role key + project ref を埋める
+5. `supabase db push`（マイグレーション適用）
+6. Supabase Dashboard SQL Editor で `supabase/seed.sql` を実行
+7. `npx tsx --env-file=.env.local scripts/create-child.ts "子の名前" 1234`（PIN登録）
+8. Supabase Dashboard → Authentication → 親ユーザー追加
+9. `npm run dev` → http://localhost:3000
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## よく使うコマンド
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `npm run dev` — 開発サーバー起動
+- `npm test` — ユニットテスト
+- `npm run test:e2e` — E2Eテスト
+- `npm run typecheck` — 型チェック
+- `supabase db push` — 新しいマイグレーションをクラウドDBに反映
+- `supabase gen types typescript --linked > src/types/db.ts` — DB型再生成
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## ルート構成
 
-## Learn More
+- `/login` — 子PIN入力
+- `/` — 子ホーム
+- `/play` — 問題出題
+- `/admin/login` — 親ログイン
+- `/admin` — 親ダッシュボード
+- `/admin/questions/new` — 問題登録
 
-To learn more about Next.js, take a look at the following resources:
+## 次のフェーズ
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+現在はPhase 1+2（Foundation + First Milestone）のみ。
+次プラン: SRSキュー構築、デイリーミッション、ストリーク、報酬カタログ、親ダッシュボードの可視化。
+設計書: `docs/superpowers/specs/2026-04-18-kids-learning-app-design.md`
