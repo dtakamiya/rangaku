@@ -105,7 +105,7 @@ playwright.config.ts
 **Files:**
 - Create: `package.json`, `tsconfig.json`, `next.config.ts`, `.gitignore`, `app/layout.tsx`, `app/page.tsx`, `app/globals.css`
 
-- [ ] **Step 1: リポジトリルートでNext.jsプロジェクトを初期化**
+- [x] **Step 1: リポジトリルートでNext.jsプロジェクトを初期化**
 
 Run:
 ```bash
@@ -115,7 +115,7 @@ npx create-next-app@latest . --typescript --tailwind --eslint --app --src-dir=fa
 
 プロンプトは全てデフォルト推奨値を選択。ディレクトリが空でない警告が出たら `y` で続行。
 
-- [ ] **Step 2: .gitignoreに追記**
+- [x] **Step 2: .gitignoreに追記**
 
 `.gitignore` に以下を追加（既存内容の末尾に）:
 
@@ -132,7 +132,7 @@ supabase/.temp
 .omc/
 ```
 
-- [ ] **Step 3: git init + 初回コミット**
+- [x] **Step 3: git init + 初回コミット**
 
 ```bash
 cd /Users/takamiyadaisuke/work/rangaku
@@ -141,12 +141,12 @@ git add .
 git commit -m "chore: initialize Next.js project"
 ```
 
-- [ ] **Step 4: 動作確認**
+- [x] **Step 4: 動作確認**
 
 Run: `npm run dev`
 Expected: `http://localhost:3000` でNext.jsデフォルトページが表示される。確認後 Ctrl+C で停止。
 
-- [ ] **Step 5: TypeScript strict化**
+- [x] **Step 5: TypeScript strict化**
 
 `tsconfig.json` の `compilerOptions` に以下を確認/追加:
 
@@ -160,7 +160,7 @@ Expected: `http://localhost:3000` でNext.jsデフォルトページが表示さ
 }
 ```
 
-- [ ] **Step 6: コミット**
+- [x] **Step 6: コミット**
 
 ```bash
 git add tsconfig.json .gitignore
@@ -175,7 +175,7 @@ git commit -m "chore: enable TypeScript strict mode"
 - Create: `components.json`, `src/components/ui/button.tsx`, `src/components/ui/input.tsx`, `src/components/ui/card.tsx`
 - Modify: `package.json`
 
-- [ ] **Step 1: shadcn/uiを初期化**
+- [x] **Step 1: shadcn/uiを初期化**
 
 ```bash
 npx shadcn@latest init -d
@@ -188,27 +188,27 @@ npx shadcn@latest init -d
 
 `components.json` が生成される。
 
-- [ ] **Step 2: 最小限のコンポーネントをインストール**
+- [x] **Step 2: 最小限のコンポーネントをインストール**
 
 ```bash
 npx shadcn@latest add button input card label
 ```
 
-- [ ] **Step 3: 追加の実行時依存をインストール**
+- [x] **Step 3: 追加の実行時依存をインストール**
 
 ```bash
 npm install zod bcryptjs @supabase/supabase-js @supabase/ssr ts-fsrs
 npm install -D @types/bcryptjs
 ```
 
-- [ ] **Step 4: テスト依存をインストール**
+- [x] **Step 4: テスト依存をインストール**
 
 ```bash
 npm install -D vitest @vitest/ui @vitejs/plugin-react happy-dom @playwright/test
 npx playwright install chromium
 ```
 
-- [ ] **Step 5: package.jsonスクリプトを整備**
+- [x] **Step 5: package.jsonスクリプトを整備**
 
 `package.json` の `scripts` を以下に更新（既存を上書き）:
 
@@ -227,7 +227,7 @@ npx playwright install chromium
 }
 ```
 
-- [ ] **Step 6: コミット**
+- [x] **Step 6: コミット**
 
 ```bash
 git add .
@@ -241,7 +241,7 @@ git commit -m "chore: add shadcn/ui, supabase, testing deps"
 **Files:**
 - Create: `vitest.config.ts`
 
-- [ ] **Step 1: vitest.config.tsを作成**
+- [x] **Step 1: vitest.config.tsを作成**
 
 ```ts
 // vitest.config.ts
@@ -264,7 +264,7 @@ export default defineConfig({
 });
 ```
 
-- [ ] **Step 2: 動作確認用のダミーテストを作成**
+- [x] **Step 2: 動作確認用のダミーテストを作成**
 
 `tests/unit/smoke.test.ts`:
 
@@ -278,12 +278,12 @@ describe('smoke', () => {
 });
 ```
 
-- [ ] **Step 3: テスト実行**
+- [x] **Step 3: テスト実行**
 
 Run: `npm test`
 Expected: 1 test passed.
 
-- [ ] **Step 4: ダミーテストを削除してコミット**
+- [x] **Step 4: ダミーテストを削除してコミット**
 
 ```bash
 rm tests/unit/smoke.test.ts
@@ -305,7 +305,7 @@ git commit -m "chore: configure Vitest"
 **Files:**
 - Create: `.env.local.example`, `.env.local`
 
-- [ ] **Step 1: ユーザーからクラウドプロジェクトの接続情報を受け取る**
+- [x] **Step 1: ユーザーからクラウドプロジェクトの接続情報を受け取る**
 
 以下4つの値をユーザーに聞いて記録:
 - `NEXT_PUBLIC_SUPABASE_URL` (例: `https://xxxx.supabase.co`)
@@ -313,7 +313,7 @@ git commit -m "chore: configure Vitest"
 - `SUPABASE_SERVICE_ROLE_KEY`
 - `SUPABASE_PROJECT_REF` (例: `xxxx`、URLのサブドメイン部分)
 
-- [ ] **Step 2: .env.localを作成**
+- [x] **Step 2: .env.localを作成**
 
 `.env.local`:
 
@@ -324,7 +324,7 @@ SUPABASE_SERVICE_ROLE_KEY=<受け取ったservice_role key>
 SUPABASE_PROJECT_REF=<受け取ったref>
 ```
 
-- [ ] **Step 3: .env.local.example**
+- [x] **Step 3: .env.local.example**
 
 `.env.local.example`:
 
@@ -335,7 +335,7 @@ SUPABASE_SERVICE_ROLE_KEY=
 SUPABASE_PROJECT_REF=
 ```
 
-- [ ] **Step 4: Supabaseリンク確認**
+- [x] **Step 4: Supabaseリンク確認**
 
 ```bash
 cd /Users/takamiyadaisuke/work/rangaku
@@ -345,7 +345,7 @@ cat supabase/config.toml | head -3
 
 `supabase/config.toml` が存在すればOK。プロジェクトがリンクされているかは `supabase projects list` で確認。
 
-- [ ] **Step 5: コミット**
+- [x] **Step 5: コミット**
 
 ```bash
 git add supabase/config.toml .env.local.example
@@ -359,7 +359,7 @@ git commit -m "chore: setup Supabase cloud link"
 **Files:**
 - Create: `supabase/migrations/20260418000001_initial_schema.sql`
 
-- [ ] **Step 1: マイグレーションファイルを作成**
+- [x] **Step 1: マイグレーションファイルを作成**
 
 `supabase/migrations/20260418000001_initial_schema.sql`:
 
@@ -528,7 +528,7 @@ alter table redemption_requests enable row level security;
 -- Server Actionsは service_role を使うためRLSをバイパス
 ```
 
-- [ ] **Step 2: マイグレーションをクラウドDBに適用**
+- [x] **Step 2: マイグレーションをクラウドDBに適用**
 
 ```bash
 supabase db push
@@ -536,11 +536,11 @@ supabase db push
 
 Expected: migrationsディレクトリのSQLがクラウドプロジェクトに適用される。プロンプトで確認を求められた場合は `y`。
 
-- [ ] **Step 3: Supabase Dashboard でテーブル確認**
+- [x] **Step 3: Supabase Dashboard でテーブル確認**
 
 ブラウザで `https://supabase.com/dashboard/project/<PROJECT_REF>/editor` を開き、全テーブルが作成されていることを確認。
 
-- [ ] **Step 4: コミット**
+- [x] **Step 4: コミット**
 
 ```bash
 git add supabase/migrations/
@@ -554,7 +554,7 @@ git commit -m "feat(db): initial schema with RLS enabled"
 **Files:**
 - Create: `supabase/seed.sql`
 
-- [ ] **Step 1: seed.sqlを作成**
+- [x] **Step 1: seed.sqlを作成**
 
 ```sql
 -- supabase/seed.sql
@@ -575,7 +575,7 @@ select id, '一般', 1 from subjects;
 insert into streaks default values;
 ```
 
-- [ ] **Step 2: シードをクラウドDBに適用**
+- [x] **Step 2: シードをクラウドDBに適用**
 
 `supabase db push` はmigrationsのみ適用しseedは流さないため、seedは直接実行する:
 
@@ -586,14 +586,14 @@ supabase db execute --file supabase/seed.sql --linked
 もしこのコマンドが無い場合（古いCLI）は、Supabase Dashboard の SQL Editor に `supabase/seed.sql` の中身を貼り付けて実行:
 `https://supabase.com/dashboard/project/<PROJECT_REF>/sql`
 
-- [ ] **Step 3: Dashboard の Table Editor で確認**
+- [x] **Step 3: Dashboard の Table Editor で確認**
 
 `https://supabase.com/dashboard/project/<PROJECT_REF>/editor` で:
 - `subjects` テーブル: 5行
 - `topics` テーブル: 5行
 - `streaks` テーブル: 1行
 
-- [ ] **Step 4: コミット**
+- [x] **Step 4: コミット**
 
 ```bash
 git add supabase/seed.sql
@@ -608,7 +608,7 @@ git commit -m "feat(db): seed subjects and topics"
 - Create: `src/lib/supabase/server.ts`, `src/lib/supabase/browser.ts`, `src/lib/supabase/service.ts`
 - Create: `src/types/db.ts`
 
-- [ ] **Step 1: 型を生成（クラウドプロジェクトから）**
+- [x] **Step 1: 型を生成（クラウドプロジェクトから）**
 
 ```bash
 supabase gen types typescript --linked --schema public > src/types/db.ts
@@ -616,7 +616,7 @@ supabase gen types typescript --linked --schema public > src/types/db.ts
 
 `src/types/db.ts` にPostgreSQL→TypeScriptの型定義が出力される。`--linked` は `supabase link` で紐付けたプロジェクトから取得する意味。
 
-- [ ] **Step 2: Browser用クライアント**
+- [x] **Step 2: Browser用クライアント**
 
 `src/lib/supabase/browser.ts`:
 
@@ -632,7 +632,7 @@ export function createClient() {
 }
 ```
 
-- [ ] **Step 3: Server用クライアント（Supabase Auth用、親ログインで使用）**
+- [x] **Step 3: Server用クライアント（Supabase Auth用、親ログインで使用）**
 
 `src/lib/supabase/server.ts`:
 
@@ -661,7 +661,7 @@ export async function createClient() {
 }
 ```
 
-- [ ] **Step 4: Service Roleクライアント（Server Actions限定）**
+- [x] **Step 4: Service Roleクライアント（Server Actions限定）**
 
 `src/lib/supabase/service.ts`:
 
@@ -679,12 +679,12 @@ export function createServiceClient() {
 }
 ```
 
-- [ ] **Step 5: 型チェック**
+- [x] **Step 5: 型チェック**
 
 Run: `npm run typecheck`
 Expected: エラーなし。
 
-- [ ] **Step 6: コミット**
+- [x] **Step 6: コミット**
 
 ```bash
 git add src/
@@ -699,7 +699,7 @@ git commit -m "feat: add supabase client helpers and generated types"
 - Create: `tests/unit/points-calculate.test.ts`
 - Create: `src/lib/points/calculate.ts`
 
-- [ ] **Step 1: 失敗するテストを書く**
+- [x] **Step 1: 失敗するテストを書く**
 
 `tests/unit/points-calculate.test.ts`:
 
@@ -743,12 +743,12 @@ describe('calculatePoints', () => {
 });
 ```
 
-- [ ] **Step 2: テストが失敗することを確認**
+- [x] **Step 2: テストが失敗することを確認**
 
 Run: `npm test -- points-calculate`
 Expected: FAIL（ファイルが存在しない）。
 
-- [ ] **Step 3: 最小実装**
+- [x] **Step 3: 最小実装**
 
 `src/lib/points/calculate.ts`:
 
@@ -768,12 +768,12 @@ export function calculatePoints({ difficulty, streakDays }: CalculatePointsInput
 }
 ```
 
-- [ ] **Step 4: テスト合格を確認**
+- [x] **Step 4: テスト合格を確認**
 
 Run: `npm test -- points-calculate`
 Expected: 8 passed.
 
-- [ ] **Step 5: コミット**
+- [x] **Step 5: コミット**
 
 ```bash
 git add src/lib/points/ tests/unit/points-calculate.test.ts
@@ -788,7 +788,7 @@ git commit -m "feat(points): add pure points calculator with tests"
 - Create: `tests/unit/srs-rating.test.ts`
 - Create: `src/lib/srs/rating.ts`
 
-- [ ] **Step 1: 失敗するテスト**
+- [x] **Step 1: 失敗するテスト**
 
 `tests/unit/srs-rating.test.ts`:
 
@@ -819,12 +819,12 @@ describe('mapAnswerToFsrsRating', () => {
 });
 ```
 
-- [ ] **Step 2: テスト失敗を確認**
+- [x] **Step 2: テスト失敗を確認**
 
 Run: `npm test -- srs-rating`
 Expected: FAIL.
 
-- [ ] **Step 3: 最小実装**
+- [x] **Step 3: 最小実装**
 
 `src/lib/srs/rating.ts`:
 
@@ -844,12 +844,12 @@ export function mapAnswerToFsrsRating({ isCorrect, responseMs }: MapAnswerInput)
 }
 ```
 
-- [ ] **Step 4: テスト合格を確認**
+- [x] **Step 4: テスト合格を確認**
 
 Run: `npm test -- srs-rating`
 Expected: 4 passed.
 
-- [ ] **Step 5: コミット**
+- [x] **Step 5: コミット**
 
 ```bash
 git add src/lib/srs/ tests/unit/srs-rating.test.ts
@@ -864,7 +864,7 @@ git commit -m "feat(srs): add answer→FSRS rating mapper with tests"
 - Create: `src/lib/auth/pin.ts`, `src/lib/auth/session.ts`
 - Create: `tests/unit/auth-pin.test.ts`
 
-- [ ] **Step 1: PINハッシュ関数のテスト**
+- [x] **Step 1: PINハッシュ関数のテスト**
 
 `tests/unit/auth-pin.test.ts`:
 
@@ -891,12 +891,12 @@ describe('PIN hashing', () => {
 });
 ```
 
-- [ ] **Step 2: テスト失敗を確認**
+- [x] **Step 2: テスト失敗を確認**
 
 Run: `npm test -- auth-pin`
 Expected: FAIL.
 
-- [ ] **Step 3: PIN関数の実装**
+- [x] **Step 3: PIN関数の実装**
 
 `src/lib/auth/pin.ts`:
 
@@ -914,12 +914,12 @@ export async function verifyPin(pin: string, hash: string): Promise<boolean> {
 }
 ```
 
-- [ ] **Step 4: テスト合格**
+- [x] **Step 4: テスト合格**
 
 Run: `npm test -- auth-pin`
 Expected: 3 passed.
 
-- [ ] **Step 5: セッションCookieヘルパー**
+- [x] **Step 5: セッションCookieヘルパー**
 
 `src/lib/auth/session.ts`:
 
@@ -951,7 +951,7 @@ export async function clearChildSession(): Promise<void> {
 }
 ```
 
-- [ ] **Step 6: コミット**
+- [x] **Step 6: コミット**
 
 ```bash
 git add src/lib/auth/ tests/unit/auth-pin.test.ts
@@ -966,7 +966,7 @@ git commit -m "feat(auth): add PIN hashing and child session cookie"
 - Create: `scripts/create-child.ts`
 - Create: `app/actions/auth.ts`
 
-- [ ] **Step 1: 子プロファイル作成スクリプト**
+- [x] **Step 1: 子プロファイル作成スクリプト**
 
 `scripts/create-child.ts`:
 
@@ -1001,7 +1001,7 @@ async function main() {
 main().catch(err => { console.error(err); process.exit(1); });
 ```
 
-- [ ] **Step 2: tsxをインストールしてスクリプトを実行**
+- [x] **Step 2: tsxをインストールしてスクリプトを実行**
 
 ```bash
 npm install -D tsx dotenv
@@ -1010,7 +1010,7 @@ npx tsx --env-file=.env.local scripts/create-child.ts "テスト太郎" 1234
 
 Expected: `Created profile: <uuid> (テスト太郎)`
 
-- [ ] **Step 3: PIN認証Server Action**
+- [x] **Step 3: PIN認証Server Action**
 
 `app/actions/auth.ts`:
 
@@ -1053,12 +1053,12 @@ export async function logoutChild() {
 }
 ```
 
-- [ ] **Step 4: 型チェック**
+- [x] **Step 4: 型チェック**
 
 Run: `npm run typecheck`
 Expected: エラーなし。
 
-- [ ] **Step 5: コミット**
+- [x] **Step 5: コミット**
 
 ```bash
 git add scripts/ app/actions/auth.ts package.json
@@ -1072,7 +1072,7 @@ git commit -m "feat(auth): add child profile creation script and PIN login actio
 **Files:**
 - Create: `app/login/page.tsx`
 
-- [ ] **Step 1: ログインページ実装**
+- [x] **Step 1: ログインページ実装**
 
 `app/login/page.tsx`:
 
@@ -1129,16 +1129,16 @@ async function ErrorDisplay({ searchParams }: { searchParams: Promise<{ error?: 
 }
 ```
 
-- [ ] **Step 2: 動作確認**
+- [x] **Step 2: 動作確認**
 
 Run: `npm run dev`
 ブラウザで `http://localhost:3000/login` → PIN `1234` を入力 → `/` にリダイレクトされる（ただし `/` はまだ未実装なので404/既存デフォルトが出る）。
 
-- [ ] **Step 3: 間違ったPINでエラー表示確認**
+- [x] **Step 3: 間違ったPINでエラー表示確認**
 
 PIN `9999` を入力 → 「PINが違います」表示。
 
-- [ ] **Step 4: コミット**
+- [x] **Step 4: コミット**
 
 ```bash
 git add app/login/
@@ -1152,7 +1152,7 @@ git commit -m "feat(auth): add child PIN login page"
 **Files:**
 - Create: `app/(child)/layout.tsx`, `app/page.tsx`（上書き）
 
-- [ ] **Step 1: 子レイアウト（PINセッション必須）**
+- [x] **Step 1: 子レイアウト（PINセッション必須）**
 
 `app/(child)/layout.tsx`:
 
@@ -1167,7 +1167,7 @@ export default async function ChildLayout({ children }: { children: React.ReactN
 }
 ```
 
-- [ ] **Step 2: ホームページを `(child)` グループに移動**
+- [x] **Step 2: ホームページを `(child)` グループに移動**
 
 `app/page.tsx` を削除し、`app/(child)/page.tsx` を作成:
 
@@ -1218,13 +1218,13 @@ export default async function HomePage() {
 }
 ```
 
-- [ ] **Step 3: 動作確認**
+- [x] **Step 3: 動作確認**
 
 Run: `npm run dev`
 → 未ログイン時 `/` → `/login` にリダイレクト
 → PIN `1234` でログイン → `/` で「テスト太郎 さん、こんにちは！」と「0 pt」が表示される
 
-- [ ] **Step 4: コミット**
+- [x] **Step 4: コミット**
 
 ```bash
 git add app/
@@ -1239,14 +1239,14 @@ git commit -m "feat: add child home page with PIN gate"
 - Create: `app/admin/layout.tsx`, `app/admin/login/page.tsx`, `app/admin/page.tsx`
 - Modify: `app/actions/auth.ts`（親ログイン追加）
 
-- [ ] **Step 1: 親ユーザーを作成**
+- [x] **Step 1: 親ユーザーを作成**
 
 Supabase Dashboard で `https://supabase.com/dashboard/project/<PROJECT_REF>/auth/users` を開く → "Add user" → "Create new user":
 - Email: あなたのメールアドレス（または `parent@example.com`）
 - Password: （自分で決める、忘れないように）
 - Auto Confirm User: ON
 
-- [ ] **Step 2: 親ログインページ**
+- [x] **Step 2: 親ログインページ**
 
 `app/admin/login/page.tsx`:
 
@@ -1287,7 +1287,7 @@ export default async function AdminLoginPage({
 }
 ```
 
-- [ ] **Step 3: 親ログインServer Action**
+- [x] **Step 3: 親ログインServer Action**
 
 `app/actions/auth.ts` の末尾に追加:
 
@@ -1315,7 +1315,7 @@ export async function logoutParent() {
 }
 ```
 
-- [ ] **Step 4: 親レイアウト（auth gate）**
+- [x] **Step 4: 親レイアウト（auth gate）**
 
 `app/admin/layout.tsx`:
 
@@ -1341,7 +1341,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 }
 ```
 
-- [ ] **Step 5: 親ダッシュボード（最小）**
+- [x] **Step 5: 親ダッシュボード（最小）**
 
 `app/admin/page.tsx`:
 
@@ -1369,12 +1369,12 @@ export default async function AdminDashboard() {
 }
 ```
 
-- [ ] **Step 6: 動作確認**
+- [x] **Step 6: 動作確認**
 
 Run: `npm run dev`
 → `/admin` → `/admin/login` → Email+Pass → `/admin` で3枚のカードが表示される
 
-- [ ] **Step 7: コミット**
+- [x] **Step 7: コミット**
 
 ```bash
 git add app/admin/ app/actions/auth.ts
@@ -1389,7 +1389,7 @@ git commit -m "feat(admin): add parent auth and minimal dashboard"
 - Create: `app/admin/questions/new/page.tsx`
 - Create: `app/actions/questions.ts`
 
-- [ ] **Step 1: 問題登録Server Action**
+- [x] **Step 1: 問題登録Server Action**
 
 `app/actions/questions.ts`:
 
@@ -1457,7 +1457,7 @@ export async function createQuestion(formData: FormData) {
 }
 ```
 
-- [ ] **Step 2: 問題登録フォームページ**
+- [x] **Step 2: 問題登録フォームページ**
 
 `app/admin/questions/new/page.tsx`:
 
@@ -1524,13 +1524,13 @@ export default async function NewQuestionPage({
 }
 ```
 
-- [ ] **Step 3: 動作確認**
+- [x] **Step 3: 動作確認**
 
 Run: `npm run dev`
 → 親ログイン後 `/admin/questions/new` → フォーム入力（例: トピック「算数/数学 / 一般」、問題文「2+3=?」、選択肢 4,5,6,7、正解=1、難易度=1）→ 登録
 → ダッシュボードの「登録問題数」が1になる。
 
-- [ ] **Step 4: コミット**
+- [x] **Step 4: コミット**
 
 ```bash
 git add app/admin/questions/ app/actions/questions.ts
@@ -1545,7 +1545,7 @@ git commit -m "feat(admin): add question creation form"
 - Create: `app/(child)/play/page.tsx`, `app/(child)/play/play-client.tsx`
 - Create: `app/actions/answer.ts`
 
-- [ ] **Step 1: 回答送信Server Action**
+- [x] **Step 1: 回答送信Server Action**
 
 `app/actions/answer.ts`:
 
@@ -1635,7 +1635,7 @@ export async function submitAnswer(input: unknown): Promise<AnswerResult> {
 
 **注意:** FSRS updating（srs_cards stability/difficulty等）は次のプラン（Phase 3）で実装。今回は `srs_rating` を `answer_records` に記録するのみ。
 
-- [ ] **Step 2: 出題画面 Server Component（問題を1件取得）**
+- [x] **Step 2: 出題画面 Server Component（問題を1件取得）**
 
 `app/(child)/play/page.tsx`:
 
@@ -1685,7 +1685,7 @@ export default async function PlayPage() {
 }
 ```
 
-- [ ] **Step 3: 出題画面 Client Component**
+- [x] **Step 3: 出題画面 Client Component**
 
 `app/(child)/play/play-client.tsx`:
 
@@ -1784,7 +1784,7 @@ export function PlayClient({ question }: Props) {
 }
 ```
 
-- [ ] **Step 4: 動作確認**
+- [x] **Step 4: 動作確認**
 
 Run: `npm run dev`
 1. 子PIN `1234` でログイン → `/` でポイント表示
@@ -1793,7 +1793,7 @@ Run: `npm run dev`
 4. 「次の問題」→ 再度出題（MVPでは同じ問題が出る可能性あり）
 5. ホームに戻る → ポイントが1ptに増えている
 
-- [ ] **Step 5: 型チェック + Lint**
+- [x] **Step 5: 型チェック + Lint**
 
 ```bash
 npm run typecheck
@@ -1802,7 +1802,7 @@ npm run lint
 
 Expected: エラーなし。
 
-- [ ] **Step 6: コミット**
+- [x] **Step 6: コミット**
 
 ```bash
 git add app/
@@ -1818,7 +1818,7 @@ git commit -m "feat: first milestone - answer question and earn point"
 - Create: `tests/e2e/first-milestone.spec.ts`
 - Create: `tests/e2e/fixtures/setup.ts`
 
-- [ ] **Step 1: Playwright設定**
+- [x] **Step 1: Playwright設定**
 
 `playwright.config.ts`:
 
@@ -1846,7 +1846,7 @@ export default defineConfig({
 });
 ```
 
-- [ ] **Step 2: E2E用のテストデータ準備スクリプト**
+- [x] **Step 2: E2E用のテストデータ準備スクリプト**
 
 `tests/e2e/fixtures/setup.ts`:
 
@@ -1883,7 +1883,7 @@ export async function resetForE2E() {
 }
 ```
 
-- [ ] **Step 3: E2Eテスト**
+- [x] **Step 3: E2Eテスト**
 
 `tests/e2e/first-milestone.spec.ts`:
 
@@ -1926,7 +1926,7 @@ test('子供がPINでログインし、1問回答して1ptを獲得する', asyn
 });
 ```
 
-- [ ] **Step 4: 実行**
+- [x] **Step 4: 実行**
 
 Run: `npx playwright test --reporter=list`
 Expected: 1 passed.
@@ -1935,7 +1935,7 @@ Expected: 1 passed.
 - dev serverが立ち上がっていない → `playwright.config.ts` の `webServer` を確認
 - Supabaseローカルが落ちている → `supabase status` で確認、落ちていれば `supabase start`
 
-- [ ] **Step 5: コミット**
+- [x] **Step 5: コミット**
 
 ```bash
 git add playwright.config.ts tests/e2e/
@@ -1950,7 +1950,7 @@ git commit -m "test: add E2E for first milestone"
 - Modify: `README.md`
 - Create: `.vercelignore`
 
-- [ ] **Step 1: READMEを更新**
+- [x] **Step 1: READMEを更新**
 
 `README.md` を以下で上書き:
 
@@ -1996,7 +1996,7 @@ iPad向けPWA。Next.js + Supabase + Vercel。
 設計書: `docs/superpowers/specs/2026-04-18-kids-learning-app-design.md`
 ```
 
-- [ ] **Step 2: .vercelignore**
+- [x] **Step 2: .vercelignore**
 
 `.vercelignore`:
 
@@ -2007,7 +2007,7 @@ docs/
 .omc/
 ```
 
-- [ ] **Step 3: 全体確認**
+- [x] **Step 3: 全体確認**
 
 ```bash
 npm run typecheck
@@ -2018,7 +2018,7 @@ npm run test:e2e
 
 Expected: すべてpass。
 
-- [ ] **Step 4: コミット**
+- [x] **Step 4: コミット**
 
 ```bash
 git add README.md .vercelignore
