@@ -9,8 +9,9 @@ import { mapAnswerToFsrsRating } from '@/src/lib/srs/rating';
 import { scheduleNext } from '@/src/lib/srs/scheduler';
 import { getTodayMission } from '@/src/lib/daily/getOrCreateMission';
 import { advanceStreakIfNeeded } from '@/src/lib/streak/update';
+import { lazyCheckStreak } from '@/src/lib/streak/lazyCheck';
 import { checkWeeklyBonus } from '@/src/lib/bonus/weekly';
-import { todayJst, isoWeekJst } from '@/src/lib/time/jst';
+import { todayJst, isoWeekJst, weekMondayJst } from '@/src/lib/time/jst';
 
 const AnswerSchema = z.object({
   question_id: z.string().uuid(),
@@ -151,11 +152,15 @@ export async function submitAnswer(input: unknown): Promise<AnswerResult> {
         ref_id: mission.id,
       });
 
+      // ホームを経由せず /play に直接来た場合に備えて、advance 前に日跨ぎ評価を実行。
+      // 過去の未達成日があれば freeze 消費 or リセットが先に走る。
+      await lazyCheckStreak(now);
+
       const streakResult = await advanceStreakIfNeeded({ supabase, today });
       streak_days_out = streakResult.currentDays;
 
       const currentWeekKey = isoWeekJst(now);
-      const weekStart = weekStartDate(today);
+      const weekStart = weekMondayJst(today);
       const { data: completedThisWeek } = await supabase
         .from('daily_missions')
         .select('date')
@@ -202,17 +207,4 @@ export async function submitAnswer(input: unknown): Promise<AnswerResult> {
     weekly_bonus,
     streak_days: streak_days_out,
   };
-}
-
-function weekStartDate(today: string): string {
-  const y = Number(today.slice(0, 4));
-  const m = Number(today.slice(5, 7)) - 1;
-  const d = Number(today.slice(8, 10));
-  const date = new Date(Date.UTC(y, m, d));
-  const day = date.getUTCDay() || 7;
-  date.setUTCDate(date.getUTCDate() - (day - 1));
-  const yy = date.getUTCFullYear();
-  const mm = String(date.getUTCMonth() + 1).padStart(2, '0');
-  const dd = String(date.getUTCDate()).padStart(2, '0');
-  return `${yy}-${mm}-${dd}`;
 }

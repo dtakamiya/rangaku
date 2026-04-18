@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createServiceClient } from '@/src/lib/supabase/service';
 import { fetchTodayMission } from '@/app/actions/mission';
+import { jstDayStartUtcIso } from '@/src/lib/time/jst';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -15,7 +16,7 @@ export default async function CompletePage() {
     supabase
       .from('points_ledger')
       .select('delta, reason, ref_id')
-      .gte('created_at', mission.date + 'T00:00:00Z'),
+      .gte('created_at', jstDayStartUtcIso(mission.date)),
     supabase.from('streaks').select('current_days').limit(1).single(),
   ]);
 
