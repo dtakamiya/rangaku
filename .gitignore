@@ -54,3 +54,6 @@ supabase/.temp
 test-results/
 playwright-report/
 everything-claude-code/
+
+# Claude Code local settings
+.claude/
