@@ -61,6 +61,7 @@ export type Database = {
           completed_count: number
           date: string
           id: string
+          question_ids: Json
           target_count: number
         }
         Insert: {
@@ -68,6 +69,7 @@ export type Database = {
           completed_count?: number
           date: string
           id?: string
+          question_ids?: Json
           target_count?: number
         }
         Update: {
@@ -75,6 +77,7 @@ export type Database = {
           completed_count?: number
           date?: string
           id?: string
+          question_ids?: Json
           target_count?: number
         }
         Relationships: []
@@ -283,6 +286,8 @@ export type Database = {
           freeze_tokens: number
           id: string
           last_completed_date: string | null
+          last_freeze_grant_month: string | null
+          last_weekly_bonus_week: string | null
           longest_days: number
         }
         Insert: {
@@ -290,6 +295,8 @@ export type Database = {
           freeze_tokens?: number
           id?: string
           last_completed_date?: string | null
+          last_freeze_grant_month?: string | null
+          last_weekly_bonus_week?: string | null
           longest_days?: number
         }
         Update: {
@@ -297,6 +304,8 @@ export type Database = {
           freeze_tokens?: number
           id?: string
           last_completed_date?: string | null
+          last_freeze_grant_month?: string | null
+          last_weekly_bonus_week?: string | null
           longest_days?: number
         }
         Relationships: []
