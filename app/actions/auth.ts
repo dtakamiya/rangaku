@@ -13,10 +13,13 @@ import {
   isLocked,
   recordFailure,
   MAX_ATTEMPTS,
+  LOCK_DURATION_MS,
 } from '@/src/lib/auth/pinLock';
 
 const PinSchema = z.object({ pin: z.string().regex(/^\d{4,6}$/) });
+// Single-family deployment: one fixed key. Multi-profile support would key by profile id.
 const LOCK_KEY = 'child:default';
+const LOCK_DURATION_MIN = Math.round(LOCK_DURATION_MS / 60000);
 
 export async function loginWithPin(formData: FormData): Promise<{ error?: string }> {
   const now = Date.now();
@@ -36,6 +39,8 @@ export async function loginWithPin(formData: FormData): Promise<{ error?: string
     .select('id, pin_hash')
     .limit(1);
 
+  // Profile absence is not a lockable event; missing profile means misconfiguration,
+  // not a guessing attempt. Intentionally does NOT call recordFailure.
   if (error || !profiles || profiles.length === 0) {
     return { error: 'プロファイルが登録されていません' };
   }
@@ -43,10 +48,11 @@ export async function loginWithPin(formData: FormData): Promise<{ error?: string
   const profile = profiles[0]!;
   const ok = await verifyPin(parsed.data.pin, profile.pin_hash);
   if (!ok) {
-    const next = recordFailure({ current, now });
+    const fresh = getAttempt(LOCK_KEY);
+    const next = recordFailure({ current: fresh, now });
     setAttempt(LOCK_KEY, next);
     if (next.lockedUntil !== null) {
-      return { error: `PINを${MAX_ATTEMPTS}回間違えたから10分ロックするね` };
+      return { error: `PINを${MAX_ATTEMPTS}回間違えたから${LOCK_DURATION_MIN}分ロックするね` };
     }
     return { error: `PINが違います（あと${MAX_ATTEMPTS - next.count}回）` };
   }
