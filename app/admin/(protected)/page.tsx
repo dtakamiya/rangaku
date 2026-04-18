@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { createServiceClient } from '@/src/lib/supabase/service';
 import { todayJst } from '@/src/lib/time/jst';
 
@@ -11,6 +12,7 @@ export default async function AdminDashboardPage() {
     { data: balance },
     { data: mission },
     { data: streak },
+    { count: pendingCount },
   ] = await Promise.all([
     supabase.from('questions').select('*', { count: 'exact', head: true }).eq('active', true),
     supabase.from('answer_records').select('*', { count: 'exact', head: true }),
@@ -25,6 +27,10 @@ export default async function AdminDashboardPage() {
       .select('current_days, freeze_tokens')
       .limit(1)
       .single(),
+    supabase
+      .from('redemption_requests')
+      .select('*', { count: 'exact', head: true })
+      .eq('status', 'pending'),
   ]);
 
   const missionLabel = !mission
@@ -32,6 +38,8 @@ export default async function AdminDashboardPage() {
     : mission.completed_at
       ? `完遂 ✓ (${mission.completed_count}/${mission.target_count})`
       : `進行中 ${mission.completed_count}/${mission.target_count}`;
+
+  const hasPending = (pendingCount ?? 0) > 0;
 
   return (
     <div className="space-y-4">
@@ -45,6 +53,12 @@ export default async function AdminDashboardPage() {
           title="ストリーク"
           value={`🔥 ${streak?.current_days ?? 0}日 / ❄ ${streak?.freeze_tokens ?? 0}個`}
         />
+        <Link href="/admin/redemptions">
+          <li className={`rounded p-4 shadow cursor-pointer ${hasPending ? 'bg-red-50 border border-red-300' : 'bg-white'}`}>
+            <p className="text-sm text-slate-600">申請待ち</p>
+            <p className="text-2xl font-bold">{pendingCount ?? 0}件</p>
+          </li>
+        </Link>
       </ul>
     </div>
   );
