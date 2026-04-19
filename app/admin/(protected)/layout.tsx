@@ -49,6 +49,9 @@ export default async function AdminLayout({
                 </span>
               ) : null}
             </Link>
+            <Link href="/admin/streak" className="text-sm text-slate-600 hover:text-slate-900">
+              ストリーク補填
+            </Link>
           </nav>
           <form action={logoutParent}>
             <Button type="submit" variant="outline" size="sm">
