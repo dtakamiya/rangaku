@@ -52,10 +52,12 @@ export async function ensureTodayMission(
   const existing = await getTodayMission(supabase, today);
   if (existing) return existing;
 
+  const nowIso = new Date().toISOString();
+
   const { data: dueCards, error: dueErr } = await supabase
     .from('srs_cards')
     .select('question_id, due_at')
-    .lte('due_at', new Date().toISOString())
+    .lte('due_at', nowIso)
     .not('due_at', 'is', null)
     .order('due_at', { ascending: true });
   if (dueErr) throw dueErr;
@@ -67,14 +69,27 @@ export async function ensureTodayMission(
     .eq('srs_cards.state', 0);
   if (newErr) throw newErr;
 
+  const { data: upcomingCards, error: upcomingErr } = await supabase
+    .from('srs_cards')
+    .select('question_id, due_at')
+    .gt('due_at', nowIso)
+    .order('due_at', { ascending: true })
+    .limit(DEFAULT_TARGET);
+  if (upcomingErr) throw upcomingErr;
+
   const due = (dueCards ?? []).map(c => ({ question_id: c.question_id, due_at: c.due_at as string }));
   const newIds = (newQuestions ?? []).map(q => q.id);
+  const upcoming = (upcomingCards ?? []).map(c => ({
+    question_id: c.question_id,
+    due_at: c.due_at as string,
+  }));
 
   const queue = buildQueue({
     dueCards: due,
     newQuestionIds: newIds,
     target: DEFAULT_TARGET,
     shuffle: defaultShuffle,
+    upcomingCards: upcoming,
   });
 
   if (queue.effectiveTarget === 0) return null;

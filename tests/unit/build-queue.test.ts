@@ -74,4 +74,53 @@ describe('buildQueue', () => {
     const out = buildQueue({ dueCards: due, newQuestionIds: [], target: 2, shuffle: reverse });
     expect(out.questionIds).toEqual(['d1', 'd0']);
   });
+
+  it('前倒し: due + new が足りない時は upcomingCards から due_at 昇順で補充', () => {
+    const due = [dueCard('d0', '2026-04-18T00:00:00Z')];
+    const newIds = ['n0'];
+    const upcoming = [
+      dueCard('u_later', '2026-04-20T00:00:00Z'),
+      dueCard('u_soon', '2026-04-19T00:00:00Z'),
+    ];
+    const out = buildQueue({
+      dueCards: due,
+      newQuestionIds: newIds,
+      target: 4,
+      shuffle: identityShuffle,
+      upcomingCards: upcoming,
+    });
+    expect(out.effectiveTarget).toBe(4);
+    expect(out.questionIds).toEqual(['d0', 'n0', 'u_soon', 'u_later']);
+  });
+
+  it('前倒し: due と重複する upcomingCards は再採用しない', () => {
+    const due = [dueCard('d0', '2026-04-18T00:00:00Z')];
+    const upcoming = [
+      dueCard('d0', '2026-04-19T00:00:00Z'),
+      dueCard('u1', '2026-04-19T01:00:00Z'),
+    ];
+    const out = buildQueue({
+      dueCards: due,
+      newQuestionIds: [],
+      target: 3,
+      shuffle: identityShuffle,
+      upcomingCards: upcoming,
+    });
+    expect(out.effectiveTarget).toBe(2);
+    expect(out.questionIds).toEqual(['d0', 'u1']);
+  });
+
+  it('前倒し: 足りていれば upcomingCards を使わない', () => {
+    const due = Array.from({ length: 20 }, (_, i) => dueCard(`d${i}`, `2026-04-18T0${i}:00:00Z`));
+    const newIds = Array.from({ length: 20 }, (_, i) => `n${i}`);
+    const upcoming = [dueCard('u0', '2026-04-19T00:00:00Z')];
+    const out = buildQueue({
+      dueCards: due,
+      newQuestionIds: newIds,
+      target: 20,
+      shuffle: identityShuffle,
+      upcomingCards: upcoming,
+    });
+    expect(out.questionIds).not.toContain('u0');
+  });
 });
