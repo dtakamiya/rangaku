@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { submitAnswer, type AnswerResult } from '@/app/actions/answer';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { useSound } from '@/src/components/child/sound-feedback';
 
 interface Props {
   question: { id: string; stem: string; choices: string[] };
@@ -15,6 +16,7 @@ interface Props {
 
 export function PlayClient({ question, progress, bonus }: Props) {
   const router = useRouter();
+  const { play } = useSound();
   const [startedAt] = useState(() => Date.now());
   const [selected, setSelected] = useState<number | null>(null);
   const [result, setResult] = useState<AnswerResult | null>(null);
@@ -32,6 +34,7 @@ export function PlayClient({ question, progress, bonus }: Props) {
           response_ms: responseMs,
           bonus,
         });
+        play(r.is_correct ? 'correct' : 'incorrect');
         setResult(r);
       } catch (e) {
         alert('エラーが発生しました: ' + (e as Error).message);
@@ -81,16 +84,16 @@ export function PlayClient({ question, progress, bonus }: Props) {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto w-full max-w-2xl landscape:max-w-5xl space-y-6">
       <div className="text-center text-slate-600">
         {bonus ? 'おまけ学習' : progress ? `${progress.current} / ${progress.total}` : ''}
       </div>
       <Card>
-        <CardContent className="p-6 md:p-8">
+        <CardContent className="p-6 md:p-8 landscape:p-4 landscape:md:p-6">
           <p className="text-xl md:text-2xl leading-relaxed">{question.stem}</p>
         </CardContent>
       </Card>
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid gap-3 portrait:grid-cols-1 landscape:grid-cols-2">
         {question.choices.map((c, i) => (
           <Button
             key={i}
@@ -98,7 +101,7 @@ export function PlayClient({ question, progress, bonus }: Props) {
             variant="outline"
             disabled={selected !== null || isPending}
             onClick={() => handleSelect(i)}
-            className={`h-20 text-lg md:text-xl whitespace-normal ${
+            className={`h-20 landscape:h-16 text-lg md:text-xl whitespace-normal ${
               selected === i ? 'ring-2 ring-blue-500' : ''
             }`}
           >

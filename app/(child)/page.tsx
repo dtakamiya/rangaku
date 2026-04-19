@@ -4,6 +4,8 @@ import { getChildSession } from '@/src/lib/auth/session';
 import { evaluateStreakOnAccess, fetchTodayMission } from '@/app/actions/mission';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { FontSizeToggle } from '@/src/components/child/font-size-toggle';
+import { SoundMuteToggle } from '@/src/components/child/sound-feedback';
 
 export default async function HomePage() {
   const profileId = await getChildSession();
@@ -78,6 +80,11 @@ export default async function HomePage() {
         <Link href={ctaHref}>
           <Button className="w-full h-20 text-2xl">{ctaLabel}</Button>
         </Link>
+
+        <div className="pt-4 flex flex-col items-center gap-3">
+          <FontSizeToggle />
+          <SoundMuteToggle />
+        </div>
       </div>
     </main>
   );
