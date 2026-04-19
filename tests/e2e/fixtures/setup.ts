@@ -21,6 +21,7 @@ export async function resetForE2E() {
   await supabase.from('answer_records').delete().neq('id', '00000000-0000-0000-0000-000000000000');
   await supabase.from('points_ledger').delete().neq('id', '00000000-0000-0000-0000-000000000000');
   await supabase.from('daily_missions').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+  await supabase.from('streak_refill_log').delete().neq('id', '00000000-0000-0000-0000-000000000000');
 
   // streaks を初期状態に戻す
   const { data: streak } = await supabase.from('streaks').select('id').limit(1).single();
