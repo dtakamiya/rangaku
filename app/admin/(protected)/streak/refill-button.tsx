@@ -18,7 +18,12 @@ export function RefillButton({ disabled, disabledReason }: Props) {
       action={(formData) =>
         start(async () => {
           const result = await refillStreak(formData);
-          setMessage('error' in result ? result.error : '補填しました');
+          if ('error' in result) {
+            setMessage(result.error);
+          } else {
+            setMessage('補填しました');
+            setNote('');
+          }
         })
       }
       className="space-y-3"
@@ -41,9 +46,15 @@ export function RefillButton({ disabled, disabledReason }: Props) {
         {pending ? '処理中…' : '今月の補填を使う'}
       </button>
       {disabled && disabledReason ? (
-        <p className="text-sm text-amber-700">{disabledReason}</p>
+        <p role="status" className="text-sm text-amber-700">
+          {disabledReason}
+        </p>
       ) : null}
-      {message ? <p className="text-sm text-slate-700">{message}</p> : null}
+      {message ? (
+        <p role="status" aria-live="polite" className="text-sm text-slate-700">
+          {message}
+        </p>
+      ) : null}
     </form>
   );
 }

@@ -5,7 +5,7 @@ import { RefillButton } from './refill-button';
 export default async function StreakRefillPage() {
   const supabase = createServiceClient();
 
-  const [{ data: streak }, { data: lastLog }] = await Promise.all([
+  const [streakRes, logRes] = await Promise.all([
     supabase.from('streaks').select('current_days, longest_days, last_completed_date').limit(1).single(),
     supabase
       .from('streak_refill_log')
@@ -14,6 +14,16 @@ export default async function StreakRefillPage() {
       .limit(1)
       .maybeSingle(),
   ]);
+  if (streakRes.error) {
+    console.error('[streak page] streaks read failed', streakRes.error);
+    throw new Error('ストリークの取得に失敗しました');
+  }
+  if (logRes.error) {
+    console.error('[streak page] refill log read failed', logRes.error);
+    throw new Error('補填ログの取得に失敗しました');
+  }
+  const streak = streakRes.data;
+  const lastLog = logRes.data;
 
   const verdict = canRefillThisMonth({
     lastRefilledIso: lastLog?.refilled_at ?? null,
